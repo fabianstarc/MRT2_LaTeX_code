@@ -1,0 +1,1049 @@
+\documentclass{cheatsheet}
+\usepackage{blindtext}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{eucal}
+\usepackage{esint}
+\usepackage{amsfonts}
+
+\newcommand{\abs}[1]{\left\lvert#1 \right\rvert}
+
+\geometry{top = 4mm}
+\geometry{left = 4mm}
+\geometry{right = 4mm}
+\geometry{bottom = 4mm}
+\author{Fabian Starc}
+\doctitle{Mess- und Regelungstechnik 2}
+
+\begin{document}
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Allgemein}
+
+\textbf{Rückkopplungssystem:}
+
+\begin{itemize}
+    \item Das Allgemeine Prinzip für die Regelung eines Systems. 
+    \item Man wirkt auf ein System um ein bestimmtes Resultat zu erhalten (der Istert soll dem Sollwert folgen). 
+    \item Der Ausgang vom System wirde gemessen.
+    \item Je nachdem ob der Ausgang zu gross oder zu klein ist im Vergleich zum Sollwert, wird die Wirkung auf das System automatisch entsprechend angepasst 
+\end{itemize}
+
+
+\textbf{Stabilität linarer Systeme:}
+
+\begin{itemize}
+    \item Grundlegendes Konzept der Systemtheorie 
+    \item Systeme können mittels Übertragungsfunktionen dargestellt werden
+    \item Die Stabilität eines Systems lässt sich anhand dessen Übertragungsfunktion untersuchen
+\end{itemize}
+
+\textbf{Stabilität|Definition}
+
+\begin{itemize}
+    \item Ein lineares System heisst eingangs/ausgangsstabil, wenn jedes endliche Eingangssignal zu einem endlichen Ausgangssignal führt.
+    \item Ein System ist stabil, wenn alle Pole dessen Übertragungsfunktion in der offenen linken komplexen Halbebene liegen
+\end{itemize}
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Hurwitz Kriterium}
+
+Methode um heruaszufinden ob alle Pole der Übertragungsfunktion einn negativen Realteil haben:
+
+Gegeben ist das Nennerpolynom einer Übertragungsfunktion:
+
+\[a_n s^n + a_{n-1} s^{n-1} + \cdots + a_1s + a_0\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Bilder/Hurwitz_Matrix.png}
+\end{figure}
+
+\textbf{Hurwitz Kriterium:}
+
+\begin{itemize}
+    \item alle $a_i > 0$ (wenn alle $a_i$ negativ sind kann -1 vorgeklammert werden)
+    \item alle Unterdeterminanten $\det(H_i) > 0, i=1 \cdots n$ \\
+    Bei $2 \times 2$ Matrix oder Polynom dritten grades: \\ $a_1 a_2 - a_0 a_3 > 0$
+    \item Die Matrix $H_i$ ist gleich der Matrix $H_{i+1}$ wenn man die letzte Spalte und Zeile von $H_{i+1}$ eliminiert.
+\end{itemize}
+
+Wenn alle Kriterien erfüllt sind ist das System stabil.
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Blockschaltbildalgebra}
+
+\begin{itemize}
+    \item Blockdiagramme können für die Darstellung von Differentialgleichungen verwendet werden (MRT1)
+    \item Für die Bestimmung der Übertragungsfunktion eines Regelkreises muss man mit den einzelnen Übertragungsfunktionen der Blöcke arbeiten
+\end{itemize}
+
+\textbf{Serienschaltung:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/Blockschaltbildalgebra1.png}
+\end{figure}
+
+Ausgang vom ersten Block ist $G_1(s) \cdot X_e(s)$ \\
+Ausgang vom zweiten Block ist $G_2(s) \cdot G_1(s) \cdot X_e(s)$ \\
+
+Gesamtübertragungsfunktion: 
+
+\mathbox{G_1(s) \cdot G_2(s)}
+
+\textbf{Parallelschaltung:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Bilder/Blockschaltbildalgebra2.png}
+\end{figure}
+
+Ausgang ist die Summe von den 2 Blöcken:
+
+\mathbox{G_1(s) + G_2(s)}
+
+\textbf{Kreisschaltung:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Bilder/Blockschaltbildalgebra3.png}
+\end{figure}
+
+Das rückführende Signal ist $G_2(s) \cdot X_a(s)$ \\
+Die Differenz ist gliech $X_e(s) - G_2(s) \cdot X_a(s)$ \\ 
+
+Für den Ausgang gild:
+
+\mathbox{G_1(s) \cdot (X_e (s) -G_2(s) X_a (s)) = X_a (s)}
+
+Die Gesamtübertragungsfunktion:
+
+\mathbox{\frac{X_a (s)}{X_e (s)} = \frac{G_1(s)}{1 + G_1(s) G_2(s)}}
+
+{\newcolumn}
+
+%----------------------------------------------------------------------------------------------------------------
+\subsection{allgemeine Darstellung eines Regelkreises}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/Regelkreis_allg.png}
+\end{figure}
+
+Regler: $G_r(s)$ \\
+Regelstrecke: $G_s(s)$ \\
+Sensor: $G_h(s)$ \\
+
+Zusätzlicher Block: $G_v(s)$ \\
+Störungen: $Z_1(s)$ und $Z_2(s)$ \\
+
+\vspace*{4mm}
+
+Wenn $Z_1(s) = Z_2(s) = 0$
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/Regelkreis2.png}
+\end{figure}
+
+Kreisschaltung von $G_1(s)$ mit $G_h(s)$:
+
+\mathbox{G_2(s) = \frac{G_1(s)}{1 + G_1(s) G_h (s)} = \frac{G_s (s) G_r (s)}{1 + G_s (s) G_r (s) G_h (s)}}
+
+Serienschaltung von $G_s(s)$ mit $G_2(s)$:
+
+\mathbox{G (s) = \frac{X (s)}{W (s)} = G_v (s) \frac{G_s (s) G_r (s)}{1 + G_s (s) G_r (s) G_h (s)}}
+
+\textbf{Führungs- und Störverhalten eines Regelkreises:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Bilder/störverhalten_regelkreis.png}
+\end{figure}
+
+{\newcolumn}
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Open und Closed loop}
+
+Für einen Regelkreis wird das Produkt 
+
+\[
+G_{ol}(s) = G_r(s) G_s(s)
+\]
+
+als \textbf{offener Regelkreis} bezeichnet. \\
+
+Der \textbf{geschlossene Regelkreis} kann entsprechend auch wie folgt ausgedrückt werden:
+
+\[
+G_{cl} = \frac{G_{ol}(s)}{1 + G_{ol}}
+\]
+
+$G_{ol}$ entspricht der Übertragungsfunktion von $W$ bis $X$ wenn es die Rückkopplung nicht gäbe. \\
+
+$1 + G_{ol} = 0$ Entspricht der \textbf{Charakteristischen Gleichung} des geschlossenen Regelkreises.  
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Reglertypen}
+
+Alle Regler beziehen sich auf dieselbe allgemeine Darstellung:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/reglertypen.png}
+\end{figure}
+
+Das allgemeine Ziel ist dass der Ausgang $x$ dem Sollwert $w$ folgt.
+
+%----------------------------------------------------------------------------------------------------------------
+\section{P-Regler}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/p_regler.png}
+\end{figure}
+
+Der Proportionalregler (P-Regler) erzeugt ein Ausgangssignal, das proportional zur Regeldifferenz ist:
+
+\[y(t) = K_p \cdot e(t)\]
+
+\textbf{Übertragungsfunktion:}
+
+\mathbox{G_r (s) = \frac{Y (s)}{E (s)} = K_p}
+
+Proportionalregler in Kombination mit einem System erster Ordnung: \\
+
+$G_s = \frac{K_s}{T_1s + 1}$ \\
+
+Für den geschlossenen Regelkreis hat man: \\
+ 
+$G_{cl}(s) = \frac{X(s)}{W(s)} = \frac{G_s(s) G_r(s)}{1 + G_s(s) G_r(s)} = \frac{K_s K_p}{T_1s + 1 + K_p K_s}$ \\
+
+Die Antwort auf einen Einheitssprung: \\
+
+
+$\lim_{t \to \infty} x(t) = \lim_{s \to 0} s \cdot \frac{1}{s} \frac{K_s K_p}{T_1 s + 1 + K_p K_s} = \frac{K_s K_p}{1 + K_p K_s}$ \\
+
+
+\textbf{P-Regler Beispiel:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/p_regler_bsp.png}
+\end{figure}
+
+Mit $G_s = \frac{3}{2s + 1}$ und $K_p$ als unterschiedliche Werte.
+
+Ohne Regelung nimmt der Endwert die grösse der Verstärkung an. Hier wäre der Endwert $= 3$
+
+%----------------------------------------------------------------------------------------------------------------
+\section{I-Regler}
+
+I-Regler hat eine integrale Wirkung: \\
+
+Mathematisch: \\
+
+\[y(t) = K_i \int_0^\infty e(t) dt \]
+
+\textbf{Übertragungsfunktion der I-Reglers:}
+
+\mathbox{G_r (s) = \frac{Y (s)}{E (s)} = \frac{K_i}{s}}
+
+Für den geschlossenen Regelkreis hat man: \\
+
+$G_{cl}(s) = \frac{X(s)}{W(s)} = \frac{G_s(s) G_r(s)}{1 + G_s(s) G_r(s)} = \frac{K_s K_i}{s^2 T_1 + s + K_i K_s}$
+
+Die Antwort auf einen Einheitssprung: \\
+
+$\lim_{t \to \infty} x(t) = \lim_{s \to 0} s \frac{1}{s} \frac{K_s K_i}{s^2 T_1 + s + K_i K_s} = \frac{K_s K_i}{K_s K_i} = 1$
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/i_regler_bsp.png}
+\end{figure}
+
+Das System folgt dem Sollwert ohne Abweichung.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/i_regler_blockschaltbild.png}
+\end{figure}
+
+%----------------------------------------------------------------------------------------------------------------
+\section{PI-Regler}
+
+\begin{itemize}
+    \item I-Regler werden meistens in Kombination mit P-Reglern verwendet
+    \item Der PI-Regler hat eine proportional-integrale Wirkung
+    \item Sein Ausgang entspricht der Summe aus einem P- und einem I-Anteil
+    \[y(t) = K_p e(t) + K_i \int_0^\infty e(t) dt\]
+    \item $K_i$ wird auch als $K_i = \frac{K_p}{T_n}$ ausgedrückt wo $T_n$ die Nachstellzeit ist
+\end{itemize}
+
+\[y(t) = K_p e(t) + \frac{K_p}{T_n} \int_0^\infty e(t) dt = K_p \bigg(e(t) + \frac{1}{T_n} \int_{0}^{\infty} e(t) dt \bigg)\]
+
+\textbf{Übertragungsfunktion:}
+
+\mathbox{G_r (s) = \frac{Y (s)}{E (s)} = K_p + \frac{K_i}{s} = K_p \bigg(1 + \frac{1}{T_ns}\bigg)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Bilder/pi_regler_blockschaltbild.png}
+\end{figure}
+
+\textbf{PI-Regler Beispiel:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/pi_regler_block_bsp.png}
+\end{figure}
+
+
+%----------------------------------------------------------------------------------------------------------------
+\section{PD-Regler}
+
+\begin{itemize}
+    \item Ein PD-Regler besitzt einen proportionalen und einen Differenzieranteil
+    \[y(t) = K_p e(t) + K_d \frac{de(t)}{dt}\]
+    \item $K_d$ kann auch mit dem Parameter $T_v$ als $K_d = K_p T_v$ ausgedrückt werden
+    \[y(t) = K_p \big(e(t) + T_v \frac{de(t)}{dt} \big)\]
+    \item Der Parameter $T_v$ wird als Vorhaltzeit bezeichnet.
+\end{itemize}
+
+\textbf{Übertragungsfunktion:}
+
+\mathbox{G_r (s) = \frac{Y (s)}{E (s)} = K_p + K_ds = K_p (1 + T_vs)}
+
+\textbf{PD-Regler Beispiel:}
+Für $G_s(s) = \frac{3}{2s + 1}$ mit $G_r(s) = \frac{K_p + K_d}{T_f s + 1}$
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/pd_regler_bsp.png}
+\end{figure}
+
+
+%----------------------------------------------------------------------------------------------------------------
+\section{PID-Regler}
+
+Kombination aus I-, P- und D-Anteil:
+
+\[
+y(t) = K_p e(t) + K_i \int_{0}^{\infty} e(t) dt + K_d \frac{de(t)}{dt}
+\]
+
+\textbf{Übertragungsfunktion:}
+
+\mathbox{G_r (s) = \frac{Y (s)}{E (s)} = K_p \bigg(1 + \frac{1}{T_n s} + T_v s \bigg)}
+
+oder:
+
+\mathbox{G_r (s) = K_p \frac{T_v T_n s^2 + T_n s + 1}{T_n s}}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/pid_regler_blockschaltbild.png}
+\end{figure}
+
+{\newcolumn}
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Pollage}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Bilder/pollage1.png}
+\end{figure}
+
+Ein System ist duch seine Pol-/Nullstellenlage in und einem Gain $k$ eindeutig beschrieben. \\
+
+allgemein:
+
+\[
+G = \frac{k}{(s + a)(s^2 + bs + c)}
+\]
+
+\vspace*{4mm}
+
+\textbf{Wenn $p_{2,3}$ konjugiert komplexes Polpaar ist:}
+
+\[
+\textbf{Polstellenform:} \rightarrow G = \frac{k}{(s-p_1)(s^2 - 2Re(p_{2,3})s + \abs{ p_{2,3}} ^2)} 
+\]
+
+\[
+\textbf{Zeitkonstantenform:} \rightarrow G = \frac{\frac{k}{a \cdot c}}{( \frac{1}{a}s + 1)(\frac{1}{c}s^2 + \frac{b}{c}s + 1)}
+\]
+
+\[
+\textbf{Polynomform:} \rightarrow G \quad \textbf{ausmultiplizieren [TR: Menu 3,3]} 
+\]
+
+\
+
+%----------------------------------------------------------------------------------------------------------------
+\subsection{Dominante Pole}
+
+Regelstrecken mit dominanten Polen bzw grösseren Zeitkonstanten $T_1$ weisen ein langsames Zeitverhalten auf. \\
+
+Der Pol ist näher der imaginären Achse. \\
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Störverhalten}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/störerhalten_blockschaltbild.png}
+\end{figure}
+
+Für einen Regelkreis mit Störung $z$ und $w = 0$ hat man
+
+\[(-X(s) G_r(s) + Z(s))G(s) = X(s) \]
+
+\[G_{zx} = \frac{X(s)}{Z(s)} = \frac{G_s(s)}{1 + G_r(s) G_s(s)}\]
+
+wenn $w \neq 0$ hat man
+
+\[
+X(s) = G_{zx} (s) Z(s) + G_{wx}(s) W(s) =
+\]
+
+\[
+\frac{G_s(s)}{1 + G_r(s) G_s(s)} Z(s) + \frac{G_r(s) G_s(s)}{1 + G_r(s) G_s(s)} W(s)
+\]
+
+\vspace*{4mm}
+
+\textbf{Bleibender Regelfehler} bei Störgrösse $\hat{z}$:
+
+\begin{enumerate}
+    \item Endsignal System $G_s(0)$
+    \item Endsignal Regler $G_r(0)$
+    \item $G_{zx} (0) = \frac{-G_s (0)}{1 + G_s (0) G_r (0)}$
+    \item Regelfehler: $x_{\infty} = G_{zx}(0) \cdot \hat{z}$
+\end{enumerate}
+
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Polvorgabe}
+
+\begin{itemize}
+    \item Mit der Kompensationsmethode zielt man darauf ab, dominante Pole
+    zuerst zu eliminieren
+    \item Bleibende Regelparameter dienen für die Kalibrierung
+    \item Mit der Polvorgabe will man direkt Pole vorgeben, die gewissen
+    dynamischen Eigenschaften entsprechen
+\end{itemize}
+
+Pole des geschlossenen Regelkreises sind die Nullstellen vom charakteristischen Polynom:
+
+\[
+\phi(s) = s^2 + \frac{1 + K_p K_s}{T_1}s + \frac{K_p K_s}{T_1 T_n}
+\]
+
+kann auch so geschrieben werden:
+
+\[
+\phi(s) = (s - \lambda_1) (s - \lambda_2) = s^2 + (\lambda_1 + \lambda_2)s + \lambda_1 \lambda_2
+\]
+\\
+
+auflösen nach $K_p$ und $T_n$:
+
+\begin{multicols}{2}
+    \[
+    K_p = \frac{-(\lambda_1 + \lambda_2) T_1 -1}{K_s}
+    \]
+
+    {\columnbreak}
+    \[
+    T_n = \frac{K_p K_s}{T_1 \lambda_1 \lambda_2}    
+    \]
+\end{multicols}
+
+bei \textbf{konjugiert komplexem Polpaar:}
+
+\[
+\phi(s) = s^2 + 2\xi \omega_n s + \omega_n^2
+\]
+
+\begin{multicols}{2}
+    \[
+    K_p = \frac{2 \xi \omega_n T_1 -1}{K_s}
+    \]
+
+    {\columnbreak}
+    \[
+    T_n = \frac{K_p K_s}{T_1 \omega_n^2}    
+    \]
+\end{multicols}
+
+\textbf{Gewünschtes Polgebiet für dominantes Polpaar:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/polgebiet.png}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/polgebiet_graph.png}
+\end{figure}
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Reglerentwurf mit Polvorgabe}
+
+\textbf{System:}
+
+\mathbox{G_S = \frac{k}{s^2 + as + b}}
+
+\vspace*{4mm}
+
+\textbf{vorgegebene Polstellen $\lambda_1, \lambda_2, \lambda_3 \ldots$:}
+
+\begin{enumerate}
+    \item Monische Form des Systems (erster Koeffizient $= 1$)
+    \item Gleichung 1:
+    \[
+    (s-\lambda_1)(s-\lambda_2)(s-\lambda_3) = 0
+    \]
+    \item Ordnung System: $n$, Ordnung Regler: $m$ 
+    \[
+    m = n-1 \qquad G_R = \frac{d_1s + d_0}{s + c_0}
+    \]
+    \item Ordnung Regelkreis $G_{CL} \rightarrow l = m + n$
+    \item charakteristisches Polynom Regelkreis, Gleichung 2:
+    \[
+    \phi(s) = 1 + G_R G_s = 0
+    \]
+    \[
+    \Rightarrow s^3 + (c_0 + a)s^2 + (ac_0 + b + kd_1)s + (bc_0 + kd_0) = 0
+    \]
+    \item Koeffizientenvergleich mit Gleichung 1 und Gleichung 2 um Reglerparameter $c_0, d_0, d_1$ herauszufinden: 
+\end{enumerate}
+
+\vspace*{4mm}
+
+\textbf{vorgegebene Parameter $\xi, \omega_0, D, \omega_d \ldots$:}
+
+\begin{enumerate}
+    \item Monische Form des Systems (erster Koeffizient $= 1$)
+    \item $\omega_0 = 2\pi \cdot$ (Bandbreite $\approx$ Eigenfrequenz)
+    \item Weitere reelle Pole um Faktor $f$ dynamischer: $\omega_d = f \cdot \omega_0$
+    \item Gleichung 1: 
+    \[(s^2 + 2D\omega_0 s + \omega_0^2)(s + \omega_d) = 0\]
+    \[s^3 + (2D\omega_0 + \omega_d)s^2 + (\omega_0^2 + 2D\omega_0 \omega_d)s + \omega_d \omega_0^2 = 0\]
+    \item Ordnung Regelkreis $G_{CL} \rightarrow l = m + n$
+    \item Ordnung System: $n$, Ordnung Regler: $m$ 
+    \[
+    m = n-1 \qquad G_R = \frac{d_1s + d_0}{s + c_0}
+    \]
+    \item charakteristisches Polynom Regelkreis, Gleichung 2:
+    \[
+    \phi(s) = 1 + G_R G_s = 0
+    \]
+    \[
+    \Rightarrow s^3 + (c_0 + a)s^2 + (ac_0 + b + kd_1)s + (bc_0 + kd_0) = 0
+    \]
+    \item Koeffizientenvergleich mit Gleichung 1 und Gleichung 2 um Reglerparameter $c_0, d_0, d_1$ herauszufinden: 
+\end{enumerate}
+
+
+%----------------------------------------------------------------------------------------------------------------
+\subsection{Einstellverfahren Regelparameter}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/Einstellparameter.png}
+\end{figure}
+
+\textbf{Reglerparameter:}
+
+\begin{itemize}
+    \item $K_p$ und $T_n$ sind fast immer gegensätzlich als Auswirkung.
+    \item $T_v$ hat prinzipiell fast immer eine positive Auswirkung, kann jedoch nicht direkt umgesetzt werden.
+    \item Hinweise entsprechen allgemeinen Richtlinien, die mit ein bisschen Vorsicht zu geniessen sind
+\end{itemize}
+
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Verfahren 1: Ziegler und Nichols}
+
+\begin{itemize}
+    \item Viele Regelstrecken können durch eine Reihenschaltung eines PT1-
+    Gliedes mit einem reinen Totzeitglied angenähert werden
+    \item Die Parameter der Regelstrecken $K_s$, $T_1$ und $T_t$ können der
+    Sprungantwort entnommen werden
+    \item Für eine PTn-Strecke kann die Verzugszeit $T_u$ gleich der Totzeit $T_t$
+    und die Ausgleichszeit $T_g$ gleich der Zeitkonstante $T_1$ gesetzt werden
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/ziegler_nichols1.png}
+\end{figure}
+
+Für eine PTn-Strecke kann die Verzugszeit $T_u$ gleich der Totzeit $T_t$
+und die Ausgleichszeit $T_g$ gleich der Zeitkonstante $T_1$ gesetzt
+werden
+
+\textbf{Einstellungen wie folgt bestimmen:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/einstellung_zn_1.png}
+\end{figure}
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Verfahren 2: Ziegler und Nichols}
+
+\begin{itemize}
+    \item Basiert auf der kritischen Verstärkung des Regelkreises
+    \item Zuerst wird die Strecke mit einem reinen P-Regler in Betrieb
+    genommen
+    \item nschliessend wird die $K_p$ so weit erhöht, bis der geschlossene
+    Regelkreis an den Rand der Instabilität kommt
+\end{itemize}
+
+\begin{itemize}
+    \item In diesem Zustand schwingt der Regelkreis mit einer Periode Tkrit
+    \item Die entsprechende Verstärkung ist $Kp = K_{krit}$
+\end{itemize}
+
+\textbf{Die Parameter können wie folgt bestimmt werden:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/einstellung_zn_2.png}
+\end{figure}
+
+
+%----------------------------------------------------------------------------------------------------------------
+\section{CHR-Verfahren}
+
+\begin{itemize}
+    \item Wurde für eine PTn-Strecke ebenfalls empirisch ermittelt
+    \item Kann zwischen der Verbesserung des Führungs- und des
+    Störverhaltens unterscheiden
+    \item Man kann zwischen einem aperiodischen Regelverlauf und einem
+    Regelverlauf mit 20\% Überschwingen wählen
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/chr_1.png}
+\end{figure}
+
+{\newcolumn}
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Latzel}
+
+\begin{itemize}
+    \item Einstellregeln nach Latzel stützen sich auf die Sprungantwort der
+    Strecke
+    \item Aus dem stationären Endwert bestimmt man die statische
+    Verstärkung der Strecke $K_s$
+    \item Die Zeitpunkte $t_ {10}$, $t_ {50}$ und $t_ {90}$, die 10\%, 50\% und 90\% des
+    stationären Endwertes entsprechen, muss man auch ablesen
+    \item Der Wert $\mu = \frac{t_{10}}{t_{90}}$
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Bilder/latzel_tabelle.png}
+\end{figure}
+
+Mit den erhaltenen Werten kann man die mittlere Zeitkonstante Tm
+berechnen:
+
+\[
+T_m = \frac{a_{10\%} t_{10\%} + a_{50\%} t_{50\%} + a_{90\%} t_{90\%}}{3}
+\]
+
+\textbf{PI}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/latzel_tabelle2.png}
+\end{figure}
+
+{\columnbreak}
+
+\textbf{PID}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/latzel_tabelle3.png}
+\end{figure}
+
+
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Fourier-Transformation}
+
+\begin{itemize}
+    \item Die Fourier-Transformation ist Zentral für die \\ \textbf{Frequenzganganalyse}
+    \item Methode basiert auf periodischen Signalen und deren Eigenschaften
+    \item stellt eine Art Erweiterung der Fourierreihe dar
+\end{itemize}
+
+\textbf{Sinus-Funktion:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/sinus_funktion.png}
+\end{figure}
+
+\[
+y = A\cdot \sin(\omega t + \phi)
+\]
+
+$A$: Amplitude \\
+$\omega$: Kreisfrequenz $[\frac{rad}{s}]$ \\
+$\phi$: Phasenverschiebung $[rad]$ \\
+$T_p$: Periodendauer $[s]$ \\
+$\Delta T$: Zeitverschiebung $[s]$ \\
+$f$: Frequenz $[Hz]$ \\
+
+\[
+\omega = 2 \pi f \qquad T_p =\frac{1}{f}
+\]
+
+\[
+phi = -\frac{\Delta T}{T_p}2\pi
+\]
+
+\mathbox{y = A\cdot \sin\bigg(2\pi\frac{t}{T_p} -2 \pi\frac{\Delta{T}}{T_p}\bigg)}
+
+\textbf{Fourieranalyse:}
+
+Jedes periodische Signal lässt sich durch eine Summe von sinusförmigen Signalen darstellen. (siehe Schema AN3)
+
+{\newcolumn}
+
+\textbf{Fourier-Transformation:}
+
+\[
+\mathcal{F}\{f(t)\} = F(j\omega) = \int_{-\infty}^{\infty} f(t) e^{-j\omega t} dt
+\]
+
+\textbf{Inverse Fourier-Transformation:}
+
+\[
+\mathcal{F}^{-1}\{F(j\omega)\} = f(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty}F(j\omega) e^{j\omega t} dt
+\]
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Frequenzgang}
+
+\textbf{Umwandlung der Übertragungsfunktion:}
+Bsp. PT1-Glied:
+
+\mathbox{G (s) = \frac{K_s}{T_1s + 1} \Longrightarrow{G} (j\omega) = \frac{K_s}{T_1j\omega+ 1}}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/frequenzgang1.png}
+\end{figure}
+
+\begin{itemize}
+    \item Der Frequenzgang ist eine Eigenschaft eines linearen und zeitinvarianten Systems
+    \item Hängt von der Frequenz $\omega$ und nicht von der Zeit ab
+    \item Beschreibt den Zusammenhang zwischen den Ein- und Ausgangssignalen des Systems, wenn das Eingangssignal eine Sinusfunktion ist
+    \item Der Frequenzgang wird erst definiert, wenn das Ausgangssignal sich in einem eingeschwungenen Zustand befindet
+    \item Bei diesem Zustand ist der Verlauf des Ausgangssignals auch sinusförmig
+    \item Ausgangssignal hat die gleiche Frequenz wie das Eingangssignal, aber mit einer anderen Amplitude und Phasenlage
+    \item Kann direkt von der Übertragungsfunktion hergeleitet werden
+\end{itemize}
+
+
+\textbf{Frequenzgang bestimmen:}
+
+Eingang: $x_e (t) = \hat{x}_e\sin(\omega t)$ \\
+Exponentialdarstellung: $\tilde{x}_e(t) = \hat{x}_e e^{j\omega t}$ \\
+
+\vspace*{2mm}
+
+Ausgang: $x_a(t) = \hat{x}_a \sin(\omega t + \phi)$ \\
+Exponentialdarstellung: $\tilde{x}_a(t) = \hat{x}_a e^{j\omega t + \phi}$ \\
+
+Quotient:
+
+\mathbox{G (j\omega) = \frac{\tilde{x}_a (t)}{\tilde{x}_e (t)} = \frac{\hat{x}_a e^{j\phi}}{\hat{x}_e}}
+
+\vspace*{3mm}
+
+\begin{center}
+    \textbf{Amplidudengang:} $\abs{ G(j\omega)}$ \\
+    \textbf{Phasengang:} $\angle G(j\omega)$ \\
+\end{center}
+
+\vspace*{4mm}
+
+\textbf{Eigenschaften des Frequenzganges und Frequenzänderung:}
+
+\begin{enumerate}
+    \item Frequenz ist immer dieselbe
+    \item Transiente, dann schwingt das System ein
+    \item Mit steigender Frequenz hat man eine Reduktion der Amplitude
+    \item Mit steigender Frequenz wird die Amplitude beliebig klein
+    \item Mit steigender Frequenz hat man eine Phasenverschiebung nach rechts
+    \item Mit steigender Frequenz hat man eine Phasenverschiebung die sich $-\pi / 2$ annähert
+\end{enumerate}
+
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Bodediagramme und Dezibel}
+
+\textbf{Bodediagramme:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/bodediagramme.png}
+\end{figure}
+
+\[
+\abs{ G(j\omega)}_{dB} = 20 \log_{10} \left(\frac{\hat{x}_a}{\hat{x}_e}\right) = 20 \log_{10} \big(\abs{G(j\omega)}\big)
+\]
+
+Der Amplitudengang für die PT1-Strecke:
+
+\[
+\abs{ G(j\omega)} = \abs{ \frac{K_s}{j\omega T_1 + 1}} = \frac{K_s}{\sqrt{\omega^2 T_1^2 + 1}} 
+\]
+
+Die entsprechende Phase:
+
+\[
+\angle G(j\omega) = \angle \frac{K_s}{j\omega T_1 + 1} = -\arctan(\omega T_1)
+\]
+
+%----------------------------------------------------------------------------------------------------------------
+\subsection{Elementare Bode-Glieder}
+
+\textbf{P-Glied:} \( G(s) = K \)
+
+\[
+|G(j\omega)| = K \quad \Rightarrow \quad 20 \log_{10}(K), \quad \varphi = 0^\circ
+\]
+
+\textbf{I-Glied:} \( G(s) = \dfrac{K}{s} \)
+
+\[
+|G(j\omega)| = \dfrac{K}{\omega} \quad \Rightarrow \quad -20 \log_{10}(\omega), \quad \varphi = -90^\circ
+\]
+
+\textbf{D-Glied:} \( G(s) = K s \)
+
+\[
+|G(j\omega)| = K \omega \quad \Rightarrow \quad +20 \log_{10}(\omega), \quad \varphi = +90^\circ
+\]
+
+\vspace{1em}
+
+\textbf{PT1-Glied:} \( G(s) = \dfrac{K}{T s + 1} \)
+
+\[
+|G(j\omega)| = \frac{K}{\sqrt{1 + {(\omega T)}^2}}, \quad
+\varphi = -\tan^{-1}(\omega T)
+\]
+
+\vspace{1em}
+
+\textbf{PT2-Glied:} \( G(s) = \dfrac{K}{T^2 s^2 + 2\zeta T s + 1} \)
+
+\[
+|G(j\omega)| = \frac{K}{
+\sqrt{{(1 - \omega^2 T^2)}^2 + {(2 \zeta \omega T)}^2}
+}, \quad
+\varphi = -\tan^{-1} \left( \frac{2 \zeta \omega T}{1 - \omega^2 T^2} \right)
+\]
+
+
+%----------------------------------------------------------------------------------------------------------------
+\subsubsection{Weitere Glieder}
+
+\textbf{PI-Glied:}
+\[
+|G(j\omega)| = K \sqrt{1 + {\left( \dfrac{1}{\omega T_i} \right)}^2}, \quad
+\arg(G(j\omega)) = \tan^{-1}\left( \dfrac{1}{\omega T_i} \right)
+\]
+
+\textbf{PD-Glied:}
+\[
+|G(j\omega)| = K \sqrt{1 + {(\omega T_d)}^2}, \quad
+\arg(G(j\omega)) = \tan^{-1}(\omega T_d)
+\]
+
+\textbf{PID-Glied:}
+\textbf{Übertragungsfunktion:}
+\[
+G(j\omega) = K \left( 1 + \frac{1}{j\omega T_i} + j\omega T_d \right)
+\]
+
+\text{Amplitude:}
+\[
+|G(j\omega)| =
+\frac{K}{\omega T_i} \cdot
+\sqrt{1 + {\left( \omega T_i (1 + \omega T_d) \right)}^2}
+\]
+
+\text{Phase:}
+\[
+\arg(G(j\omega)) =
+\tan^{-1} \left( \omega T_i (1 + \omega T_d) \right) - 90^\circ
+\]
+
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Serienschaltung von Systemen}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/serienschaltung.png}
+\end{figure}
+
+\textbf{Gesamtsystem:}
+
+\[
+G(j\omega) = G_1(j\omega) \cdot G_2(j\omega) = A_1\cdot A_2 \cdot e^{j(\phi_1 + \phi_2)} = Ae^{j\phi}
+\]
+
+\textbf{Amplitude und Phase:}
+
+\[
+20 \log_{10} A = 20 \log_{10}(A_1 A_2) = 20 \log_{10} A_1 + 20 \log_{10} A_2
+\]
+
+\[
+\abs{ G(j\omega)}_{dB} = \abs{ G_1(j\omega)}_{dB} + \abs{ G_2(j\omega)}_{dB}
+\]
+
+\[
+\angle G(j\omega) = \angle G_1(j\omega) + \angle G_2(j\omega)
+\]
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Systemverhalten aus Bodediagrammen}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/bode_a.png}
+\end{figure}
+
+{\newcolumn}
+
+\begin{itemize}
+    \item PT1-Verhalten
+    \item Endwert (links) $= 20db$ 
+    \item $20\log_{10}(K_s) =$ Endwert 
+    \item Eckfrequenz $f_1$ bei Phase $= -45\deg \rightarrow \omega_1 = 2\pi f_1$
+    \item $T_1 = \frac{1}{\omega_1}$
+    \item Übertragungsfunktion:
+    \[
+    G(s) = \frac{K_s}{T_1 s + 1}
+    \]
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/bode_b.png}
+\end{figure}
+
+\begin{itemize}
+    \item IT1-Verhalten
+    \item Start mit negativer Steigung von $-20\frac{dB}{D} \rightarrow$ Integrierend: $\frac{w_r}{s}$ 
+    \item Zweite Steigung $\rightarrow$ Knick nach unten $\rightarrow$ Polstelle: $\frac{1}{\frac{1}{\omega_1}s + 1}$
+    \item Übertragungsfunktion:
+    \[
+    G(s) = \frac{\omega_r}{s} \cdot \frac{1}{\frac{1}{\omega_1}s + 1}
+    \]
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/bode_c.png}
+\end{figure}
+
+\begin{itemize}
+    \item PD-T1 Verhalten
+    \item Endwert: $20dB$ 
+    \item $20\log_{10}(K_s) =$ Endwert
+    \item Anfangswert: $40dB$
+    \item $20\log_{10}(G(s \to \infty)) =$ Anfangswert
+    
+    \item Knick nach oben $\rightarrow$ Nullstelle
+    \item bei $\omega_1 = 0.1rad/s$: $T_1 = \frac{1}{\omega_1}$
+    \item Knick nach unten $\rightarrow$ Polstelle
+    \item bei $\omega_2 = 1rad/s$: $T_2 = \frac{1}{\omega_2}$
+    \item Übertragungsfunktion:
+    \[
+    G(s) = K_s \frac{T_1s + 1}{T_2s + 1}
+    \]
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/bode_d.png}
+\end{figure}
+
+\begin{itemize}
+    \item Endwert: $0dB$
+    \item Anfangswert: $20\log_{10}(G(s\to \infty)) =$ Anfangswert
+    \item Durchtrittsfrequenz: $\omega_r$ bei $0.1rad/s \rightarrow T_r = \frac{1}{\omega_r}$
+    \item Eckfrequenz: $\omega_1 \rightarrow T_1 = \frac{1}{\omega_1}$
+    \item Übertragungsfunktion:
+    \[
+    G(s) = \frac{T_r s}{T_1s + 1}
+    \]
+\end{itemize}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Bilder/bode_e.png}
+\end{figure}
+
+{\newcolumn}
+
+\begin{itemize}
+    \item PT2-Verhalten
+    \item Delta des Zipfels $=20\log_{20}(\frac{1}{2\xi})$
+    \item $\omega_n$ bei Zipfel
+    \item Endwert: $20dB \rightarrow 20\log_{10}(K_s) =$ Endwert
+    \item Übertragungsfunktion:
+    \[
+    G(s) = \frac{K_s \omega_n^2}{s^2 + 2\xi\omega_n s + \omega_n^2}\]
+\end{itemize}
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Phasen- und Amplitudenreserve}
+
+Die Amplitudenreserve $AR$ entspricht im Amplitudengang dem Abstand zu 0dB bei derjenigen Frequenz,
+bei welcher die Phase $\pm 180 \deg$ erreicht. Die Phasenreserve $\Delta\phi$ entspricht im Phasengang
+dem Abstand zu $\pm 180 \deg$ bei derjenigen Frequenz, bei welcher die Amplitude 0dB
+erreicht.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Bilder/amp_phasen_reserve.png}
+\end{figure}
+
+
+%----------------------------------------------------------------------------------------------------------------
+\section{Nyquist Diagramm}
+
+Die Amplitudenreserve entspricht dem Kehrwert des Abstandes vom Nullpunkt zum Schnittpunkt
+der Ortskurve mit der horizontalen Achse. Die Phasenreserve entspricht dem Winkel
+zwischen Horizontaler Achse und dem Schnittpunkt der Ortskurve mit dem Einheitskreis.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Bilder/reserven_nyquist.png}
+\end{figure}
+
+        
+\end{document}
